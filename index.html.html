@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛЕНФИЛЬМ | Корпоративная ERP / FP&A Система</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for financial digits -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        corporate: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            850: '#162033',
+                            800: '#1e293b',
+                            700: '#334155',
+                            accent: '#2563eb',
+                            gold: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        .tab-active {
+            border-bottom: 3px solid #38bdf8;
+            color: #ffffff;
+            background-color: rgba(30, 41, 59, 0.8);
+        }
+        .card-shadow {
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Corporate Header -->
+    <header class="bg-corporate-900 text-white border-b border-slate-700 sticky top-0 z-40 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand Identity -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center border border-blue-400/30 shadow-inner shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold tracking-wider text-base sm:text-lg text-white">АО «ЛЕНФИЛЬМ»</span>
+                            <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">ERP & FP&A</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Система бюджетирования кинопроизводства, финансового моделирования и управления активами</p>
+                    </div>
+                </div>
+
+                <!-- Global Controls & Export -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="bg-corporate-800 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-2 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-300">Модель:</span>
+                        <span class="font-semibold text-white">Базовый сценарий 2025–2029</span>
+                    </div>
+                    <button onclick="exportCurrentModuleCSV()" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Экспорт отчета (CSV)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex overflow-x-auto no-scrollbar -mb-px space-x-1 pt-1" id="main-tabs">
+                <button onclick="switchTab('film')" id="tab-btn-film" class="tab-active px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white rounded-t-lg transition whitespace-nowrap flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-blue-500/30 text-blue-200 font-mono">01</span>
+                    <span>Бюджетирование кинопроектов</span>
+                </button>
+                <button onclick="switchTab('fpa')" id="tab-btn-fpa" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white rounded-t-lg transition whitespace-nowrap flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/30 text-indigo-200 font-mono">02</span>
+                    <span>Финплан и инвестмодель (ОПиУ / БДДС)</span>
+                </button>
+                <button onclick="switchTab('realestate')" id="tab-btn-realestate" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white rounded-t-lg transition whitespace-nowrap flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/30 text-amber-200 font-mono">03</span>
+                    <span>Недвижимость и павильоны</span>
+                </button>
+                <button onclick="switchTab('resources')" id="tab-btn-resources" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white rounded-t-lg transition whitespace-nowrap flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/30 text-emerald-200 font-mono">04</span>
+                    <span>Фонд реквизита и комплекс МТК</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Notification Toast (No alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-corporate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm">
+            <span id="toast-icon" class="text-emerald-400">✓</span>
+            <span id="toast-msg">Операция выполнена</span>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: БЮДЖЕТИРОВАНИЕ КИНОПРОЕКТОВ (СМЕТЫ И ФИНАНСИРОВАНИЕ)        -->
+        <!-- ===================================================================== -->
+        <section id="section-film" class="space-y-6">
+            <!-- Project Header & Presets -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">Аудиовизуальное произведение (АВП)</span>
+                        <input type="text" id="film-title" value="Х/ф «Невский рубеж» (Историческая драма, 120 мин.)" class="font-bold text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1 focus:outline-none focus:border-blue-500 w-full sm:w-[460px]">
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1.5">Сметный расчет по стандартам Минкультуры РФ / Фонда кино и моделирование смешанного проектного финансирования.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-medium">Пресеты финансирования:</span>
+                    <button onclick="applyFilmPreset('gos')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Госзаказ + Рибейт</button>
+                    <button onclick="applyFilmPreset('coprod')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Копродукция + Пресейл</button>
+                    <button onclick="applyFilmPreset('commercial')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Фонд кино (возврат) + Платформы</button>
+                </div>
+            </div>
+
+            <!-- KPI Cards for Film Project -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Общая смета проекта</div>
+                    <div class="text-2xl font-bold text-slate-900 num mt-1" id="kpi-film-budget">0 ₽</div>
+                    <div class="text-xs text-slate-500 mt-1" id="kpi-film-reserve-info">Вкл. резерв и общестудийные</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Привлечено источников</div>
+                    <div class="text-2xl font-bold text-blue-700 num mt-1" id="kpi-film-sources">0 ₽</div>
+                    <div class="text-xs mt-1 font-medium" id="kpi-film-coverage">Покрытие: 100%</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Возвратные обязательства</div>
+                    <div class="text-2xl font-bold text-amber-600 num mt-1" id="kpi-film-returnable">0 ₽</div>
+                    <div class="text-xs text-slate-500 mt-1" id="kpi-film-return-info">Фонд кино + соинвесторы</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Доля «Ленфильма» в правах</div>
+                    <div class="text-2xl font-bold text-indigo-700 num mt-1" id="kpi-film-equity">0%</div>
+                    <div class="text-xs text-slate-500 mt-1">Пропорционально вкладу и IP</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Прогноз ROI студии</div>
+                    <div class="text-2xl font-bold text-emerald-600 num mt-1" id="kpi-film-roi">0.0%</div>
+                    <div class="text-xs text-slate-500 mt-1" id="kpi-film-netprofit">Чистый доход: 0 млн ₽</div>
+                </div>
+            </div>
+
+            <!-- Main 2-Column Builder: Left = Cost Estimate, Right = Financing Structure & Cash Gap -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                
+                <!-- LEFT: 4-Stage Cost Estimate Constructor (7 cols) -->
+                <div class="xl:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-corporate-850 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-semibold text-sm sm:text-base">Конструктор сметы по 4 этапам производства</h2>
+                            <p class="text-xs text-slate-400">Редактируйте суммы статей (тыс. ₽) или добавляйте новые позиции</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                            <label class="text-xs text-slate-300">Резерв (непредвиденные):</label>
+                            <input type="number" id="film-reserve-pct" value="7" min="0" max="20" step="0.5" oninput="recalcFilm()" class="w-14 bg-slate-900 border border-slate-600 rounded px-1.5 py-0.5 text-right text-xs font-mono text-amber-400">
+                            <span class="text-xs text-slate-400">%</span>
+                        </div>
+                    </div>
+
+                    <!-- Add New Cost Item Form -->
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <select id="new-cost-stage" class="sm:col-span-4 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+                            <option value="1">1. Девелопмент и препродакшн</option>
+                            <option value="2" selected>2. Съемочный период</option>
+                            <option value="3">3. Монтажно-тонировочный (МТК)</option>
+                            <option value="4">4. Общестудийные расходы</option>
+                        </select>
+                        <input type="text" id="new-cost-name" placeholder="Наименование статьи затрат..." class="sm:col-span-5 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+                        <input type="number" id="new-cost-amount" placeholder="Сумма, тыс. ₽" class="sm:col-span-2 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-mono">
+                        <button onclick="addFilmCostItem()" class="sm:col-span-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-2 rounded-lg transition" title="Добавить статью">+</button>
+                    </div>
+
+                    <!-- Cost Table -->
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider">
+                                    <th class="py-2.5 px-4">Этап / Статья затрат</th>
+                                    <th class="py-2.5 px-3 text-right">Сумма (тыс. ₽)</th>
+                                    <th class="py-2.5 px-3 text-right">Доля %</th>
+                                    <th class="py-2.5 px-3 text-center w-10">Уд.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="film-cost-tbody" class="divide-y divide-slate-100">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Financing Sources & Cash Gap Matrix (5 cols) -->
+                <div class="xl:col-span-5 space-y-6">
+                    <!-- Sources Card -->
+                    <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                        <div class="bg-corporate-850 text-white px-5 py-3.5">
+                            <h2 class="font-semibold text-sm sm:text-base">Источники финансирования проекта</h2>
+                            <p class="text-xs text-slate-400">Госбюджет (2 уровня), копродукция, собственные и пресейлы (тыс. ₽)</p>
+                        </div>
+                        <div class="p-4 space-y-3" id="film-sources-container">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-medium text-slate-700">Прогнозные сборы от проката и VOD (тыс. ₽):</span>
+                            <input type="number" id="film-boxoffice" value="285000" step="5000" oninput="recalcFilm()" class="w-32 text-right font-mono font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-slate-900">
+                        </div>
+                    </div>
+
+                    <!-- Period Cash Gap & Structure Chart -->
+                    <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-semibold text-sm text-slate-900">График финансирования и кассовые разрывы по этапам</h3>
+                                <p class="text-xs text-slate-500">Сопоставление траншей поступления средств и сметных затрат (млн ₽)</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs border-collapse mb-4">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                        <th class="py-2 px-2.5 text-left">Этап (Период)</th>
+                                        <th class="py-2 px-2.5 text-right">Затраты</th>
+                                        <th class="py-2 px-2.5 text-right">Транши</th>
+                                        <th class="py-2 px-2.5 text-right">Накопл. сальдо</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="film-cashgap-tbody" class="divide-y divide-slate-100 num">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="h-48">
+                            <canvas id="filmChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: ФИНАНСОВОЕ ПЛАНИРОВАНИЕ И ИНВЕСТМОДЕЛЬ СТУДИИ              -->
+        <!-- ===================================================================== -->
+        <section id="section-fpa" class="hidden space-y-6">
+            <!-- Investment Parameters & Covenants Control Panel -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 mb-4 border-b border-slate-200 gap-2">
+                    <div>
+                        <h2 class="font-bold text-base sm:text-lg text-slate-900">Параметры инвестиционной программы и финансовые ковенанты</h2>
+                        <p class="text-xs text-slate-500">Настройка CAPEX (реконструкция павильонов, закупка ОС), амортизации, ставки дисконтирования (WACC) и целевых нормативов</p>
+                    </div>
+                    <span class="text-xs font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-lg">Горизонт: 2025–2029 (млн ₽)</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">CAPEX 2025 (млн ₽)</label>
+                        <input type="number" id="fpa-capex-y1" value="180" step="10" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">CAPEX 2026–29/год</label>
+                        <input type="number" id="fpa-capex-y2" value="65" step="5" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Амортизация ОС (%)</label>
+                        <input type="number" id="fpa-depr-rate" value="10" min="2" max="30" step="1" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Ставка WACC (%)</label>
+                        <input type="number" id="fpa-wacc" value="14.5" min="1" max="40" step="0.5" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Несниж. остаток (млн)</label>
+                        <input type="number" id="fpa-cash-buffer" value="45" step="5" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold text-blue-700">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Цель EBITDA Margin %</label>
+                        <input type="number" id="fpa-target-ebitda" value="22" step="1" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Цель ROE (%)</label>
+                        <input type="number" id="fpa-target-roe" value="15" step="1" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <label class="block text-[11px] font-medium text-slate-600">Рост выручки %/год</label>
+                        <input type="number" id="fpa-rev-growth" value="12" step="1" oninput="recalcFPA()" class="mt-1 w-full bg-white border border-slate-300 rounded px-2 py-1 text-sm font-mono font-semibold text-emerald-700">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investment & Covenant KPI Strip -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">NPV проекта (WACC)</div>
+                    <div class="text-xl font-bold num mt-1" id="kpi-fpa-npv">0.0 млн ₽</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpi-fpa-npv-status">Дисконтированный поток</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">IRR (Внутр. норма)</div>
+                    <div class="text-xl font-bold text-indigo-700 num mt-1" id="kpi-fpa-irr">0.0%</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Порог: > WACC</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Срок окупаемости (DPP)</div>
+                    <div class="text-xl font-bold text-slate-900 num mt-1" id="kpi-fpa-dpp">0.0 лет</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpi-fpa-pp">Простой PP: 0.0 лет</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Средняя EBITDA Margin</div>
+                    <div class="text-xl font-bold num mt-1" id="kpi-fpa-ebitda-m">0.0%</div>
+                    <div class="text-[11px] mt-1" id="kpi-fpa-ebitda-badge">Ковенанта</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Средний ROE (капитал)</div>
+                    <div class="text-xl font-bold num mt-1" id="kpi-fpa-roe">0.0%</div>
+                    <div class="text-[11px] mt-1" id="kpi-fpa-roe-badge">Ковенанта</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Текущая ликвидность (CR)</div>
+                    <div class="text-xl font-bold text-blue-700 num mt-1" id="kpi-fpa-cr">0.00x</div>
+                    <div class="text-[11px] mt-1" id="kpi-fpa-cash-badge">Контроль Cash Buffer</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow">
+                    <h3 class="font-semibold text-sm text-slate-900 mb-1">Динамика выручки по ЦФО, EBITDA и Чистой прибыли (ОПиУ)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Метод начисления, млн ₽</p>
+                    <div class="h-64">
+                        <canvas id="fpaPnlChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow">
+                    <h3 class="font-semibold text-sm text-slate-900 mb-1">Денежные потоки (FCF), Дисконтированный поток (DCF) и Остаток ДС</h3>
+                    <p class="text-xs text-slate-500 mb-4">Кассовый метод с линией целевого неснижаемого остатка, млн ₽</p>
+                    <div class="h-64">
+                        <canvas id="fpaCfChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Statements Tables (P&L / БДР and Cash Flow / БДДС) -->
+            <div class="grid grid-cols-1 gap-6">
+                <!-- P&L / БДР -->
+                <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                    <div class="bg-corporate-850 text-white px-5 py-3 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-sm">Отчет о прибылях и убытках (ОПиУ / БДР) — Метод начисления</h3>
+                            <p class="text-xs text-slate-400">Интегрирован с выручкой от недвижимости, МТК, реквизита и кинопроектов (млн ₽)</p>
+                        </div>
+                        <span class="text-xs text-blue-300 font-mono">Синхронизировано с ЦФО</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-4 text-left font-semibold min-w-[260px]">Статья бюджета (млн ₽)</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2025 (План)</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2026</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2027</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2028</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2029</th>
+                                    <th class="py-2.5 px-4 text-right font-mono bg-slate-200/60">Итого 5 лет</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fpa-pnl-tbody" class="divide-y divide-slate-100">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cash Flow / БДДС -->
+                <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                    <div class="bg-corporate-850 text-white px-5 py-3 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-sm">Бюджет движения денежных средств (БДДС) и Расчет NPV / Балансовых ОС</h3>
+                            <p class="text-xs text-slate-400">Кассовый метод с проверкой целевого неснижаемого остатка денежных средств (млн ₽)</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-4 text-left font-semibold min-w-[260px]">Статья денежного потока (млн ₽)</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2025</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2026</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2027</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2028</th>
+                                    <th class="py-2.5 px-4 text-right font-mono">2029</th>
+                                    <th class="py-2.5 px-4 text-right font-mono bg-slate-200/60">Итого / Конец</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fpa-cf-tbody" class="divide-y divide-slate-100">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 3: УПРАВЛЕНИЕ НЕДВИЖИМОСТЬЮ И ИМУЩЕСТВЕННЫМ КОМПЛЕКСОМ        -->
+        <!-- ===================================================================== -->
+        <section id="section-realestate" class="hidden space-y-6">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase">Общая / Полезная площадь</div>
+                    <div class="text-xl font-bold text-slate-900 num mt-1" id="kpi-re-area">0 / 0 м²</div>
+                    <div class="text-xs text-blue-700 font-medium mt-1" id="kpi-re-kip">Средний КИП: 0.0%</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase">Средняя загрузка (Occupancy)</div>
+                    <div class="text-xl font-bold text-indigo-700 num mt-1" id="kpi-re-occ">0.0%</div>
+                    <div class="text-xs text-slate-500 mt-1">Взвешенная по полезной площади</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase">Выручка комплекса (Мес.)</div>
+                    <div class="text-xl font-bold text-slate-900 num mt-1" id="kpi-re-rev-m">0.0 млн ₽</div>
+                    <div class="text-xs text-slate-500 mt-1" id="kpi-re-rev-y">Годовая: 0.0 млн ₽</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase">Маржинальный доход (Год)</div>
+                    <div class="text-xl font-bold text-emerald-600 num mt-1" id="kpi-re-margin">0.0 млн ₽</div>
+                    <div class="text-xs text-slate-500 mt-1">За вычетом ЖКХ и эксплуатации</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <div class="text-xs font-medium text-slate-500 uppercase">Контроль тарифной политики</div>
+                    <div class="text-xl font-bold num mt-1" id="kpi-re-tariff-ok">0 / 0</div>
+                    <div class="text-xs text-slate-500 mt-1">Объектов в целевом коридоре</div>
+                </div>
+            </div>
+
+            <!-- Segmentation Filters & Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-white rounded-xl p-5 border border-slate-200 card-shadow flex flex-col justify-between">
+                    <div>
+                        <h2 class="font-bold text-base text-slate-900 mb-1">Сегментация имущественного комплекса АО «Ленфильм» (Каменноостровский пр., 10)</h2>
+                        <p class="text-xs text-slate-500 mb-4">Фильтрация объектов по типу здания, функциональному назначению и техническому состоянию</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Тип здания</label>
+                                <select id="re-filter-building" onchange="renderRealEstate()" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 bg-slate-50">
+                                    <option value="all">Все типы зданий</option>
+                                    <option value="ОКН / Исторический корпус">ОКН / Исторический корпус</option>
+                                    <option value="Производственный корпус">Производственный корпус</option>
+                                    <option value="Административно-цеховой">Административно-цеховой</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Назначение помещений</label>
+                                <select id="re-filter-purpose" onchange="renderRealEstate()" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 bg-slate-50">
+                                    <option value="all">Все виды использования</option>
+                                    <option value="Кинопроизводственные павильоны">Кинопроизводственные павильоны</option>
+                                    <option value="Коммерческая аренда / офисы">Коммерческая аренда / офисы</option>
+                                    <option value="Культурно-выставочные">Культурно-выставочные пространства</option>
+                                    <option value="Склады и цеха декораций">Склады и цеха декораций</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Уровень ремонта</label>
+                                <select id="re-filter-repair" onchange="renderRealEstate()" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 bg-slate-50">
+                                    <option value="all">Любое состояние</option>
+                                    <option value="Современный / Класс А">Современный / Класс А</option>
+                                    <option value="Базовый рабочий">Базовый рабочий</option>
+                                    <option value="Требует реставрации / ремонта">Требует реставрации / ремонта</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                        <span>Подсказка: изменяйте <b>Тариф (₽/м²/мес)</b> и <b>Загрузку (%)</b> прямо в таблице — пересчет ОПиУ студии происходит автоматически.</span>
+                        <button onclick="resetRealEstateFilters()" class="text-blue-600 hover:underline font-medium">Сбросить фильтры</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-white rounded-xl p-4 border border-slate-200 card-shadow">
+                    <h3 class="font-semibold text-xs uppercase tracking-wider text-slate-600 mb-2">Структура годовой выручки по назначению</h3>
+                    <div class="h-44">
+                        <canvas id="reChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real Estate Registry Table -->
+            <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                <div class="bg-corporate-850 text-white px-5 py-3 flex items-center justify-between">
+                    <h3 class="font-semibold text-sm">Реестр объектов недвижимости, тарифная политика и коэффициент использования площадей (КИП)</h3>
+                    <span class="text-xs text-slate-300" id="re-count-label">Показано объектов: 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[11px]">
+                                <th class="py-3 px-3 text-left">Объект / Корпус</th>
+                                <th class="py-3 px-3 text-left">Сегмент и ремонт</th>
+                                <th class="py-3 px-3 text-right">Общ. / Полезн. м²</th>
+                                <th class="py-3 px-3 text-right">КИП</th>
+                                <th class="py-3 px-3 text-right">Мин. тариф</th>
+                                <th class="py-3 px-3 text-right">Факт. тариф (₽/м²)</th>
+                                <th class="py-3 px-3 text-center w-36">Загрузка %</th>
+                                <th class="py-3 px-3 text-right">Выручка/мес</th>
+                                <th class="py-3 px-3 text-right">Маржа/мес</th>
+                            </tr>
+                        </thead>
+                        <tbody id="re-tbody" class="divide-y divide-slate-100">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 4: ФОНД РЕКВИЗИТА И ЗАГРУЗКА КОМПЛЕКСА МТК (ПОСТПРОДАКШН)      -->
+        <!-- ===================================================================== -->
+        <section id="section-resources" class="hidden space-y-6">
+            
+            <!-- BLOCK A: ПРОПС & КОСТЮМЕРНЫЙ ФОНД -->
+            <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                <div class="bg-corporate-850 text-white px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded">Блок А</span>
+                            <h2 class="font-bold text-base">Учет и оборачиваемость костюмерно-реквизиторского фонда</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Группировка по историческим эпохам/векам (Императорская Россия, СССР, РФ) и тематическим коллекциям</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="prop-filter-era" onchange="renderProps()" class="text-xs rounded-lg bg-slate-800 border border-slate-600 text-white px-3 py-1.5">
+                            <option value="all">Все эпохи и века</option>
+                            <option value="Императорская Россия (XVIII–XIX вв.)">Императорская Россия (XVIII–XIX вв.)</option>
+                            <option value="Революция и Гражданская война (1917–1922)">Революция и Гражданская война</option>
+                            <option value="СССР 1920–1940-е гг.">СССР 1920–1940-е гг.</option>
+                            <option value="Великая Отечественная война (1941–1945)">ВОВ (1941–1945)</option>
+                            <option value="СССР 1950–1980-е гг.">СССР 1950–1980-е гг.</option>
+                            <option value="Постсоветский период / Современность">Постсоветский период / Современность</option>
+                        </select>
+                        <select id="prop-filter-theme" onchange="renderProps()" class="text-xs rounded-lg bg-slate-800 border border-slate-600 text-white px-3 py-1.5">
+                            <option value="all">Все тематики</option>
+                            <option value="Военная">Военная (униформа, макеты)</option>
+                            <option value="Мирная / бытовая">Мирная / бытовая (мебель, костюмы)</option>
+                            <option value="Спорт">Спорт (ретро-инвентарь, форма)</option>
+                            <option value="Культура и искусство">Культура и искусство</option>
+                            <option value="Спецтехника и ретро-авто">Спецтехника и ретро-авто</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Prop KPIs -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-slate-50 border-b border-slate-200">
+                    <div>
+                        <span class="text-[11px] uppercase text-slate-500 font-semibold">Единиц хранения в выборке</span>
+                        <div class="text-lg font-bold text-slate-900 num" id="kpi-prop-units">0 ед.</div>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase text-slate-500 font-semibold">Средний коэф. оборачиваемости</span>
+                        <div class="text-lg font-bold text-blue-700 num" id="kpi-prop-turnover">0.00 об/год</div>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase text-slate-500 font-semibold">Средний простой фонда</span>
+                        <div class="text-lg font-bold text-amber-600 num" id="kpi-prop-idle">0 дн./год</div>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase text-slate-500 font-semibold">Годовая выручка от проката</span>
+                        <div class="text-lg font-bold text-emerald-600 num" id="kpi-prop-rev">0.0 млн ₽</div>
+                    </div>
+                </div>
+
+                <!-- Props Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[11px]">
+                                <th class="py-2.5 px-4 text-left">Инв. группа / Наименование</th>
+                                <th class="py-2.5 px-3 text-left">Исторический период / Век</th>
+                                <th class="py-2.5 px-3 text-left">Тематика</th>
+                                <th class="py-2.5 px-3 text-right">Кол-во (ед.)</th>
+                                <th class="py-2.5 px-3 text-right">Выдач за год</th>
+                                <th class="py-2.5 px-3 text-right">Оборачиваемость</th>
+                                <th class="py-2.5 px-3 text-right">Простой (дн.)</th>
+                                <th class="py-2.5 px-3 text-right">Тариф (₽/смена)</th>
+                                <th class="py-2.5 px-4 text-right">Выручка/год</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prop-tbody" class="divide-y divide-slate-100">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- BLOCK B: КОМПЛЕКС МТК (ПОСТПРОДАКШН) ПО ДНЯМ И ЧАСАМ -->
+            <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+                <div class="bg-corporate-850 text-white px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded">Блок Б</span>
+                            <h2 class="font-bold text-base">Загрузка монтажно-тонировочного комплекса (МТК / Постпродакшн)</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Почасовая и посуточная утилизация студий Dolby Atmos, Mini Atmos, тон-ателье, монтажных и DI</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+                            <span class="text-slate-400">Суточная выручка МТК:</span>
+                            <span class="font-mono font-bold text-emerald-400 ml-1" id="kpi-mtk-day-rev">0 ₽</span>
+                        </div>
+                        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+                            <span class="text-slate-400">Месячная выручка МТК:</span>
+                            <span class="font-mono font-bold text-blue-300 ml-1" id="kpi-mtk-month-rev">0.0 млн ₽</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Booking / Shift Bar -->
+                <div class="p-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <select id="mtk-book-room" class="sm:col-span-4 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+                        <!-- Populated by JS -->
+                    </select>
+                    <select id="mtk-book-day" class="sm:col-span-2 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+                        <option value="0">Пн (02.06)</option>
+                        <option value="1">Вт (03.06)</option>
+                        <option value="2">Ср (04.06)</option>
+                        <option value="3">Чт (05.06)</option>
+                        <option value="4">Пт (06.06)</option>
+                        <option value="5">Сб (07.06)</option>
+                        <option value="6">Вс (08.06)</option>
+                    </select>
+                    <input type="text" id="mtk-book-project" placeholder="Проект / Заказчик (напр. «Северная звезда»)..." class="sm:col-span-3 text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+                    <div class="sm:col-span-2 flex items-center gap-1">
+                        <input type="number" id="mtk-book-hours" value="8" min="1" max="24" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-mono">
+                        <span class="text-xs text-slate-500">ч.</span>
+                    </div>
+                    <button onclick="addMtkBooking()" class="sm:col-span-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-2 rounded-lg transition">Бронь</button>
+                </div>
+
+                <!-- MTK Schedule & Utilization Matrix -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[11px]">
+                                <th class="py-3 px-4 text-left min-w-[220px]">Аппаратная / Студия МТК</th>
+                                <th class="py-3 px-2.5 text-right">Тариф (₽/час)</th>
+                                <th class="py-3 px-2.5 text-center">Фонд (ч/сут)</th>
+                                <th class="py-3 px-2 text-center">Пн</th>
+                                <th class="py-3 px-2 text-center">Вт</th>
+                                <th class="py-3 px-2 text-center">Ср</th>
+                                <th class="py-3 px-2 text-center">Чт</th>
+                                <th class="py-3 px-2 text-center">Пт</th>
+                                <th class="py-3 px-2 text-center">Сб</th>
+                                <th class="py-3 px-2 text-center">Вс</th>
+                                <th class="py-3 px-3 text-right">Загрузка %</th>
+                                <th class="py-3 px-4 text-right">Выручка (нед.)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mtk-tbody" class="divide-y divide-slate-100">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Active Bookings Log -->
+                <div class="p-4 bg-slate-50 border-t border-slate-200">
+                    <div class="text-xs font-semibold text-slate-700 mb-2">Активные смены и бронирования в расписании недели (кликните по ячейке дня в таблице или добавьте выше):</div>
+                    <div class="flex flex-wrap gap-2" id="mtk-bookings-list">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Corporate Footer -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-6 text-xs text-slate-500 mt-auto">
+        <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>АО «Киностудия «Ленфильм» • Корпоративная система управленческого учета, бюджетирования и FP&A</div>
+            <div class="font-mono text-[11px] text-slate-400">Все изменения параметров в модулях 01, 03 и 04 автоматически транслируются в финансовую модель (02)</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & FINANCIAL ENGINE (JAVASCRIPT)                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // Utility formatting functions
+        const fmtInt = (n) => Math.round(n).toLocaleString('ru-RU');
+        const fmtDec = (n, d = 1) => Number(n).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+        const fmtRub = (n) => `${fmtInt(n)} ₽`;
+        const fmtMln = (n) => `${fmtDec(n, 1)} млн ₽`;
+
+        let currentTab = 'film';
+        let filmChartInstance = null;
+        let fpaPnlChartInstance = null;
+        let fpaCfChartInstance = null;
+        let reChartInstance = null;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            ['film', 'fpa', 'realestate', 'resources'].forEach(id => {
+                document.getElementById(`section-${id}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${id}`).classList.remove('tab-active');
+            });
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabId}`).classList.add('tab-active');
+
+            if (tabId === 'fpa') recalcFPA();
+            if (tabId === 'realestate') renderRealEstate();
+            if (tabId === 'film') recalcFilm();
+        }
+
+        // =========================================================================
+        // MODULE 1 DATA & ENGINE: FILM BUDGETING & FINANCING
+        // =========================================================================
+        const stageNames = {
+            1: '1. Девелопмент и препродакшн',
+            2: '2. Съемочный период (ATL / BTL / Павильоны)',
+            3: '3. Монтажно-тонировочный период (МТК / VFX)',
+            4: '4. Общестудийные расходы'
+        };
+
+        let filmCosts = [
+            { id: 101, stage: 1, name: 'Сценарий, авторские права и девелопмент', amount: 8500 },
+            { id: 102, stage: 1, name: 'Кастинг, освоение натуры и режиссерская разработка', amount: 6500 },
+            { id: 201, stage: 2, name: 'Гонорары съемочной группы (ATL: режиссер, оператор, актеры)', amount: 48000 },
+            { id: 202, stage: 2, name: 'Технический персонал (BTL), грим, костюм, реквизит', amount: 34000 },
+            { id: 203, stage: 2, name: 'Аренда павильонов «Ленфильма» и строительство декораций', amount: 38000 },
+            { id: 204, stage: 2, name: 'Киносъемочный, осветительный и звуковой комплекс', amount: 24000 },
+            { id: 205, stage: 2, name: 'Экспедиции, транспорт, кейтеринг и массовка', amount: 19000 },
+            { id: 301, stage: 3, name: 'Монтаж, цветокоррекция (DI) и мастеринг DCP', amount: 11500 },
+            { id: 302, stage: 3, name: 'Компьютерная графика (VFX) и реставрация кадров', amount: 22000 },
+            { id: 303, stage: 3, name: 'Речевое/шумовое озвучание, музыка и перезапись Dolby Atmos', amount: 13500 },
+            { id: 401, stage: 4, name: 'Общестудийные и административно-управленческие расходы', amount: 15000 }
+        ];
+
+        let filmSources = [
+            { id: 'minkult', name: 'Федеральный бюджет: Минкультуры РФ (субсидия)', amount: 70000, returnable: false, studioEquity: true, tranche: [0.35, 0.45, 0.20, 0.0] },
+            { id: 'fond_nonret', name: 'Фонд кино (безвозвратные средства)', amount: 40000, returnable: false, studioEquity: true, tranche: [0.20, 0.50, 0.30, 0.0] },
+            { id: 'fond_ret', name: 'Фонд кино (возвратные средства, 100% возврат)', amount: 35000, returnable: true, studioEquity: false, tranche: [0.10, 0.60, 0.30, 0.0] },
+            { id: 'regional', name: 'Региональный бюджет и кинорибейты (СПб / регионы)', amount: 22000, returnable: false, studioEquity: true, tranche: [0.0, 0.20, 0.30, 0.50] },
+            { id: 'coprod', name: 'Соинвестирование / Копродукция (партнеры)', amount: 30000, returnable: true, studioEquity: false, tranche: [0.25, 0.50, 0.25, 0.0] },
+            { id: 'presale', name: 'Авансовые лицензии (пресейлы VOD / ТВ / прокат)', amount: 32000, returnable: false, studioEquity: true, tranche: [0.15, 0.35, 0.35, 0.15] },
+            { id: 'own', name: 'Собственное внебюджетное финансирование «Ленфильма»', amount: 27800, returnable: false, studioEquity: true, tranche: [0.25, 0.45, 0.20, 0.10] }
+        ];
+
+        function applyFilmPreset(type) {
+            if (type === 'gos') {
+                setSourceVal('minkult', 110000);
+                setSourceVal('fond_nonret', 50000);
+                setSourceVal('fond_ret', 0);
+                setSourceVal('regional', 35000);
+                setSourceVal('coprod', 15000);
+                setSourceVal('presale', 20000);
+                setSourceVal('own', 26800);
+                showToast('Применен сценарий: Госфинансирование + региональный рибейт');
+            } else if (type === 'coprod') {
+                setSourceVal('minkult', 45000);
+                setSourceVal('fond_nonret', 0);
+                setSourceVal('fond_ret', 25000);
+                setSourceVal('regional', 18000);
+                setSourceVal('coprod', 85000);
+                setSourceVal('presale', 55000);
+                setSourceVal('own', 28800);
+                showToast('Применен сценарий: Международная/межстудийная копродукция + пресейл');
+            } else if (type === 'commercial') {
+                setSourceVal('minkult', 0);
+                setSourceVal('fond_nonret', 45000);
+                setSourceVal('fond_ret', 75000);
+                setSourceVal('regional', 20000);
+                setSourceVal('coprod', 40000);
+                setSourceVal('presale', 50000);
+                setSourceVal('own', 26800);
+                showToast('Применен сценарий: Коммерческий релиз (Фонд кино + онлайн-платформы)');
+            }
+            recalcFilm();
+        }
+
+        function setSourceVal(id, val) {
+            const s = filmSources.find(x => x.id === id);
+            if (s) s.amount = val;
+        }
+
+        function addFilmCostItem() {
+            const stage = parseInt(document.getElementById('new-cost-stage').value);
+            const name = document.getElementById('new-cost-name').value.trim();
+            const amount = parseFloat(document.getElementById('new-cost-amount').value);
+            if (!name || isNaN(amount) || amount <= 0) {
+                showToast('Введите корректное наименование статьи и сумму');
+                return;
+            }
+            filmCosts.push({ id: Date.now(), stage, name, amount });
+            document.getElementById('new-cost-name').value = '';
+            document.getElementById('new-cost-amount').value = '';
+            recalcFilm();
+            showToast('Статья добавлена в смету проекта');
+        }
+
+        function removeFilmCostItem(id) {
+            filmCosts = filmCosts.filter(item => item.id !== id);
+            recalcFilm();
+        }
+
+        function updateFilmCostAmount(id, val) {
+            const item = filmCosts.find(x => x.id === id);
+            if (item) {
+                item.amount = Math.max(0, parseFloat(val) || 0);
+                recalcFilm(false);
+            }
+        }
+
+        function updateFilmSourceAmount(id, val) {
+            const s = filmSources.find(x => x.id === id);
+            if (s) {
+                s.amount = Math.max(0, parseFloat(val) || 0);
+                recalcFilm(false);
+            }
+        }
+
+        function recalcFilm(rerenderInputs = true) {
+            const reservePct = parseFloat(document.getElementById('film-reserve-pct').value) || 0;
+            const stageTotals = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            filmCosts.forEach(c => { stageTotals[c.stage] += c.amount; });
+
+            const directSubtotal = stageTotals[1] + stageTotals[2] + stageTotals[3] + stageTotals[4];
+            const reserveAmount = directSubtotal * (reservePct / 100);
+            const totalBudget = directSubtotal + reserveAmount;
+
+            // Render Cost Table
+            if (rerenderInputs) {
+                const tbody = document.getElementById('film-cost-tbody');
+                let html = '';
+                [1, 2, 3, 4].forEach(st => {
+                    const items = filmCosts.filter(c => c.stage === st);
+                    const stPct = totalBudget > 0 ? (stageTotals[st] / totalBudget * 100) : 0;
+                    html += `
+                        <tr class="bg-slate-50/90 font-semibold text-slate-800 border-t border-slate-200">
+                            <td class="py-2 px-4 text-xs">${stageNames[st]}</td>
+                            <td class="py-2 px-3 text-right font-mono text-xs text-blue-800">${fmtInt(stageTotals[st])}</td>
+                            <td class="py-2 px-3 text-right font-mono text-xs">${fmtDec(stPct, 1)}%</td>
+                            <td></td>
+                        </tr>
+                    `;
+                    items.forEach(item => {
+                        const pct = totalBudget > 0 ? (item.amount / totalBudget * 100) : 0;
+                        html += `
+                            <tr class="hover:bg-blue-50/30 transition">
+                                <td class="py-1.5 px-4 pl-7 text-xs text-slate-700">${item.name}</td>
+                                <td class="py-1.5 px-3 text-right">
+                                    <input type="number" value="${item.amount}" step="500" onchange="updateFilmCostAmount(${item.id}, this.value)" class="w-28 text-right font-mono text-xs bg-white border border-slate-200 rounded px-2 py-1 focus:border-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-1.5 px-3 text-right font-mono text-xs text-slate-500">${fmtDec(pct, 1)}%</td>
+                                <td class="py-1.5 px-3 text-center">
+                                    <button onclick="removeFilmCostItem(${item.id})" class="text-slate-400 hover:text-rose-600 font-bold text-xs">×</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                });
+
+                // Reserve & Total rows
+                html += `
+                    <tr class="bg-amber-50/60 font-medium text-amber-900 border-t border-amber-200">
+                        <td class="py-2 px-4 text-xs">Резерв на непредвиденные расходы (${fmtDec(reservePct, 1)}%)</td>
+                        <td class="py-2 px-3 text-right font-mono text-xs">${fmtInt(reserveAmount)}</td>
+                        <td class="py-2 px-3 text-right font-mono text-xs">${fmtDec(totalBudget > 0 ? reserveAmount / totalBudget * 100 : 0, 1)}%</td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-corporate-900 text-white font-bold">
+                        <td class="py-3 px-4 text-xs uppercase tracking-wider">ИТОГО СМЕТА ПРОЕКТА (тыс. ₽)</td>
+                        <td class="py-3 px-3 text-right font-mono text-sm text-sky-300">${fmtInt(totalBudget)}</td>
+                        <td class="py-3 px-3 text-right font-mono text-xs">100.0%</td>
+                        <td></td>
+                    </tr>
+                `;
+                tbody.innerHTML = html;
+            }
+
+            // Render Sources
+            const totalSources = filmSources.reduce((acc, s) => acc + s.amount, 0);
+            if (rerenderInputs) {
+                const sContainer = document.getElementById('film-sources-container');
+                sContainer.innerHTML = filmSources.map(s => {
+                    const share = totalSources > 0 ? (s.amount / totalSources * 100) : 0;
+                    const badge = s.returnable 
+                        ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-800 font-medium">Возвратный</span>'
+                        : '<span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-100 text-emerald-800 font-medium">Безвозвратный</span>';
+                    return `
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 last:border-0 last:pb-0">
+                            <div class="flex-1">
+                                <div class="text-xs font-medium text-slate-800">${s.name}</div>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    ${badge}
+                                    <span class="text-[11px] font-mono text-slate-500">Доля: ${fmtDec(share, 1)}%</span>
+                                </div>
+                            </div>
+                            <input type="number" value="${s.amount}" step="1000" onchange="updateFilmSourceAmount('${s.id}', this.value)" class="w-28 text-right font-mono text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:outline-none">
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Calculations: Returnable, Studio IP Equity, ROI, Cash Gaps
+            const returnableDebt = filmSources.filter(s => s.returnable).reduce((acc, s) => acc + s.amount, 0);
+            const studioControlledFunds = filmSources.filter(s => s.studioEquity).reduce((acc, s) => acc + s.amount, 0);
+            const studioIpShare = totalSources > 0 ? (studioControlledFunds / totalSources * 100) : 0;
+            const boxOffice = parseFloat(document.getElementById('film-boxoffice').value) || 0;
+
+            // Waterfall: 1) Returnable debt paid first from box office, 2) Remaining split by IP share
+            const debtRepaid = Math.min(boxOffice, returnableDebt);
+            const distributableProfit = Math.max(0, boxOffice - debtRepaid);
+            const studioGrossReturn = distributableProfit * (studioIpShare / 100);
+            const ownInvestment = filmSources.find(s => s.id === 'own').amount || 1;
+            const studioNetProfit = studioGrossReturn - ownInvestment;
+            const studioRoi = (studioNetProfit / ownInvestment) * 100;
+
+            // Update Top KPIs
+            document.getElementById('kpi-film-budget').textContent = fmtMln(totalBudget / 1000);
+            document.getElementById('kpi-film-reserve-info').textContent = `Вкл. резерв ${fmtMln(reserveAmount / 1000)}`;
+            document.getElementById('kpi-film-sources').textContent = fmtMln(totalSources / 1000);
+
+            const covPct = totalBudget > 0 ? (totalSources / totalBudget * 100) : 0;
+            const covEl = document.getElementById('kpi-film-coverage');
+            const diffMln = (totalSources - totalBudget) / 1000;
+            if (covPct >= 99.9) {
+                covEl.textContent = `Покрытие: ${fmtDec(covPct, 1)}% (${diffMln >= 0 ? '+' : ''}${fmtDec(diffMln, 1)} млн ₽)`;
+                covEl.className = 'text-xs mt-1 font-semibold text-emerald-600';
+            } else {
+                covEl.textContent = `Дефицит: ${fmtDec(covPct, 1)}% (${fmtDec(diffMln, 1)} млн ₽)`;
+                covEl.className = 'text-xs mt-1 font-semibold text-rose-600';
+            }
+
+            document.getElementById('kpi-film-returnable').textContent = fmtMln(returnableDebt / 1000);
+            document.getElementById('kpi-film-equity').textContent = `${fmtDec(studioIpShare, 1)}%`;
+            const roiEl = document.getElementById('kpi-film-roi');
+            roiEl.textContent = `${studioRoi >= 0 ? '+' : ''}${fmtDec(studioRoi, 1)}%`;
+            roiEl.className = `text-2xl font-bold num mt-1 ${studioRoi >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('kpi-film-netprofit').textContent = `Чистый доход студии: ${fmtDec(studioNetProfit / 1000, 1)} млн ₽`;
+
+            // Period Cash Gap Calculation (4 stages)
+            const stageCostsMln = [
+                stageTotals[1] / 1000,
+                stageTotals[2] / 1000,
+                stageTotals[3] / 1000,
+                (stageTotals[4] + reserveAmount) / 1000
+            ];
+            const stageInflowsMln = [0, 1, 2, 3].map(idx => {
+                return filmSources.reduce((sum, s) => sum + (s.amount * s.tranche[idx] / 1000), 0);
+            });
+
+            let cumBalance = 0;
+            const balances = [];
+            const gapLabels = ['1. Препродакшн', '2. Съемки', '3. Постпродакшн', '4. Релиз / Сдача'];
+            const gapTbody = document.getElementById('film-cashgap-tbody');
+            gapTbody.innerHTML = gapLabels.map((lbl, i) => {
+                cumBalance += (stageInflowsMln[i] - stageCostsMln[i]);
+                balances.push(cumBalance);
+                const isGap = cumBalance < -0.05;
+                return `
+                    <tr class="${isGap ? 'bg-rose-50/70' : ''}">
+                        <td class="py-2 px-2.5 font-sans font-medium text-slate-800">${lbl}</td>
+                        <td class="py-2 px-2.5 text-right text-slate-600">${fmtDec(stageCostsMln[i], 1)}</td>
+                        <td class="py-2 px-2.5 text-right text-blue-700">${fmtDec(stageInflowsMln[i], 1)}</td>
+                        <td class="py-2 px-2.5 text-right font-bold ${isGap ? 'text-rose-600' : 'text-emerald-600'}">
+                            ${cumBalance >= 0 ? '+' : ''}${fmtDec(cumBalance, 1)} ${isGap ? '⚠' : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Update Film Chart
+            const ctx = document.getElementById('filmChart').getContext('2d');
+            if (filmChartInstance) filmChartInstance.destroy();
+            filmChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: gapLabels,
+                    datasets: [
+                        { label: 'Затраты этапа (млн ₽)', data: stageCostsMln, backgroundColor: '#64748b', borderRadius: 4 },
+                        { label: 'Поступление траншей (млн ₽)', data: stageInflowsMln, backgroundColor: '#2563eb', borderRadius: 4 },
+                        { label: 'Накопл. сальдо (млн ₽)', data: balances, type: 'line', borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 2, tension: 0.25 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: { y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+                }
+            });
+
+            // Sync FPA if active
+            if (currentTab === 'fpa') recalcFPA();
+        }
+
+        // =========================================================================
+        // MODULE 3 DATA & ENGINE: REAL ESTATE & PAVILIONS
+        // =========================================================================
+        let realEstateItems = [
+            { id: 'RE-01', name: 'Павильон №1 (Главный съемочный)', building: 'Производственный корпус', purpose: 'Кинопроизводственные павильоны', repair: 'Современный / Класс А', totalArea: 1850, usableArea: 1620, minTariff: 2200, tariff: 2450, occupancy: 84, opexPerSqm: 580 },
+            { id: 'RE-02', name: 'Павильон №4 (Хромакей и спецсъемки)', building: 'Производственный корпус', purpose: 'Кинопроизводственные павильоны', repair: 'Современный / Класс А', totalArea: 1400, usableArea: 1240, minTariff: 2100, tariff: 2300, occupancy: 78, opexPerSqm: 540 },
+            { id: 'RE-03', name: 'Павильон №5 (Исторические интерьеры)', building: 'ОКН / Исторический корпус', purpose: 'Кинопроизводственные павильоны', repair: 'Базовый рабочий', totalArea: 1150, usableArea: 960, minTariff: 1750, tariff: 1850, occupancy: 72, opexPerSqm: 490 },
+            { id: 'RE-04', name: 'Главный корпус (Парадные залы и музей)', building: 'ОКН / Исторический корпус', purpose: 'Культурно-выставочные', repair: 'Современный / Класс А', totalArea: 2200, usableArea: 1680, minTariff: 1900, tariff: 2150, occupancy: 82, opexPerSqm: 620 },
+            { id: 'RE-05', name: 'Киноцентр и выставочное фойе', building: 'ОКН / Исторический корпус', purpose: 'Культурно-выставочные', repair: 'Базовый рабочий', totalArea: 980, usableArea: 760, minTariff: 1650, tariff: 1700, occupancy: 75, opexPerSqm: 480 },
+            { id: 'RE-06', name: 'Бизнес-блок «Каменноостровский» (Офисы)', building: 'Административно-цеховой', purpose: 'Коммерческая аренда / офисы', repair: 'Современный / Класс А', totalArea: 3100, usableArea: 2540, minTariff: 1800, tariff: 2050, occupancy: 91, opexPerSqm: 450 },
+            { id: 'RE-07', name: 'Корпус продакшн-компаний (Арендаторы)', building: 'Административно-цеховой', purpose: 'Коммерческая аренда / офисы', repair: 'Базовый рабочий', totalArea: 2450, usableArea: 1960, minTariff: 1400, tariff: 1480, occupancy: 88, opexPerSqm: 390 },
+            { id: 'RE-08', name: 'Декорационно-технический цех и склады', building: 'Производственный корпус', purpose: 'Склады и цеха декораций', repair: 'Требует реставрации / ремонта', totalArea: 3600, usableArea: 3150, minTariff: 850, tariff: 820, occupancy: 68, opexPerSqm: 260 }
+        ];
+
+        function updateReField(id, field, val) {
+            const item = realEstateItems.find(x => x.id === id);
+            if (!item) return;
+            item[field] = Math.max(0, parseFloat(val) || 0);
+            renderRealEstate();
+        }
+
+        function resetRealEstateFilters() {
+            document.getElementById('re-filter-building').value = 'all';
+            document.getElementById('re-filter-purpose').value = 'all';
+            document.getElementById('re-filter-repair').value = 'all';
+            renderRealEstate();
+        }
+
+        function getRealEstateAnnualTotals() {
+            let totalRevMln = 0;
+            let totalOpexMln = 0;
+            realEstateItems.forEach(item => {
+                const revMonth = item.usableArea * item.tariff * (item.occupancy / 100);
+                const opexMonth = item.totalArea * item.opexPerSqm;
+                totalRevMln += (revMonth * 12) / 1e6;
+                totalOpexMln += (opexMonth * 12) / 1e6;
+            });
+            return { revMln: totalRevMln, opexMln: totalOpexMln };
+        }
+
+        function renderRealEstate() {
+            const fBld = document.getElementById('re-filter-building').value;
+            const fPurp = document.getElementById('re-filter-purpose').value;
+            const fRep = document.getElementById('re-filter-repair').value;
+
+            const filtered = realEstateItems.filter(item => {
+                if (fBld !== 'all' && item.building !== fBld) return false;
+                if (fPurp !== 'all' && item.purpose !== fPurp) return false;
+                if (fRep !== 'all' && item.repair !== fRep) return false;
+                return true;
+            });
+
+            document.getElementById('re-count-label').textContent = `Показано объектов: ${filtered.length} из ${realEstateItems.length}`;
+
+            let sumTotalArea = 0, sumUsableArea = 0, weightedOccSum = 0, sumRevMonth = 0, sumMarginMonth = 0, tariffOkCount = 0;
+            const purposeRevMap = {};
+
+            const tbody = document.getElementById('re-tbody');
+            tbody.innerHTML = filtered.map(item => {
+                const kip = (item.usableArea / item.totalArea) * 100;
+                const revMonth = item.usableArea * item.tariff * (item.occupancy / 100);
+                const opexMonth = item.totalArea * item.opexPerSqm;
+                const marginMonth = revMonth - opexMonth;
+                const isTariffOk = item.tariff >= item.minTariff;
+
+                sumTotalArea += item.totalArea;
+                sumUsableArea += item.usableArea;
+                weightedOccSum += item.usableArea * item.occupancy;
+                sumRevMonth += revMonth;
+                sumMarginMonth += marginMonth;
+                if (isTariffOk) tariffOkCount++;
+
+                purposeRevMap[item.purpose] = (purposeRevMap[item.purpose] || 0) + (revMonth * 12 / 1e6);
+
+                let repairBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (item.repair.includes('Базовый')) repairBadge = 'bg-blue-50 text-blue-700 border-blue-200';
+                if (item.repair.includes('Требует')) repairBadge = 'bg-amber-50 text-amber-800 border-amber-200';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-2.5 px-3">
+                            <div class="font-semibold text-slate-900">${item.name}</div>
+                            <div class="text-[11px] text-slate-500">${item.building} • <span class="font-mono">${item.id}</span></div>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <div class="text-slate-800 font-medium">${item.purpose}</div>
+                            <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] rounded border ${repairBadge}">${item.repair}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono">
+                            <span class="text-slate-500">${fmtInt(item.totalArea)}</span> / <span class="font-semibold text-slate-900">${fmtInt(item.usableArea)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-indigo-700">${fmtDec(kip, 1)}%</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-500">${fmtInt(item.minTariff)} ₽</td>
+                        <td class="py-2.5 px-3 text-right">
+                            <input type="number" value="${item.tariff}" step="50" onchange="updateReField('${item.id}', 'tariff', this.value)"
+                                class="w-24 text-right font-mono font-semibold rounded px-2 py-1 border ${isTariffOk ? 'border-slate-300 bg-white text-slate-900' : 'border-rose-400 bg-rose-50 text-rose-700'}">
+                            <div class="text-[10px] mt-0.5 ${isTariffOk ? 'text-emerald-600' : 'text-rose-600 font-semibold'}">
+                                ${isTariffOk ? '✓ В норме' : '⚠ Ниже мин.'}
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex items-center gap-2">
+                                <input type="range" min="0" max="100" value="${item.occupancy}" oninput="updateReField('${item.id}', 'occupancy', this.value)" class="w-20 accent-blue-600 cursor-pointer">
+                                <span class="font-mono font-semibold w-9 text-right">${item.occupancy}%</span>
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-900">${fmtDec(revMonth / 1e6, 2)} млн</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold ${marginMonth >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtDec(marginMonth / 1e6, 2)} млн</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const avgKip = sumTotalArea > 0 ? (sumUsableArea / sumTotalArea * 100) : 0;
+            const avgOcc = sumUsableArea > 0 ? (weightedOccSum / sumUsableArea) : 0;
+
+            document.getElementById('kpi-re-area').textContent = `${fmtInt(sumTotalArea)} / ${fmtInt(sumUsableArea)} м²`;
+            document.getElementById('kpi-re-kip').textContent = `Средний КИП: ${fmtDec(avgKip, 1)}%`;
+            document.getElementById('kpi-re-occ').textContent = `${fmtDec(avgOcc, 1)}%`;
+            document.getElementById('kpi-re-rev-m').textContent = `${fmtDec(sumRevMonth / 1e6, 2)} млн ₽`;
+            document.getElementById('kpi-re-rev-y').textContent = `Годовая: ${fmtDec(sumRevMonth * 12 / 1e6, 1)} млн ₽`;
+            document.getElementById('kpi-re-margin').textContent = `${fmtDec(sumMarginMonth * 12 / 1e6, 1)} млн ₽`;
+            document.getElementById('kpi-re-tariff-ok').textContent = `${tariffOkCount} / ${filtered.length}`;
+
+            // Render Chart
+            const ctx = document.getElementById('reChart').getContext('2d');
+            if (reChartInstance) reChartInstance.destroy();
+            reChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(purposeRevMap),
+                    datasets: [{
+                        data: Object.values(purposeRevMap),
+                        backgroundColor: ['#2563eb', '#0f172a', '#d97706', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // MODULE 4 DATA & ENGINE: PROPS INVENTORY & MTK POST-PRODUCTION SCHEDULE
+        // =========================================================================
+        const propsCatalog = [
+            { code: 'ПР-014', name: 'Мундиры гвардейские, кивера и холодное оружие (комплект)', era: 'Императорская Россия (XVIII–XIX вв.)', theme: 'Военная', qty: 140, rentalsYear: 6, rateShift: 4500 },
+            { code: 'ПР-028', name: 'Бальные платья, фраки и аксессуары дворянского быта', era: 'Императорская Россия (XVIII–XIX вв.)', theme: 'Мирная / бытовая', qty: 320, rentalsYear: 8, rateShift: 3800 },
+            { code: 'ПР-052', name: 'Антикварная мебель ампир/модерн, канделябры, фарфор', era: 'Императорская Россия (XVIII–XIX вв.)', theme: 'Культура и искусство', qty: 210, rentalsYear: 7, rateShift: 5200 },
+            { code: 'ПР-103', name: 'Кожаные тужурки, шинели, маузеры (СХП), плакаты 1917 г.', era: 'Революция и Гражданская война (1917–1922)', theme: 'Военная', qty: 185, rentalsYear: 5, rateShift: 4200 },
+            { code: 'ПР-149', name: 'Мебель конструктивизма, патефоны, быт коммуналок НЭПа', era: 'СССР 1920–1940-е гг.', theme: 'Мирная / бытовая', qty: 260, rentalsYear: 9, rateShift: 3100 },
+            { code: 'ПР-201', name: 'Обмундирование РККА/Вермахта, каски, плащ-палатки, макеты', era: 'Великая Отечественная война (1941–1945)', theme: 'Военная', qty: 540, rentalsYear: 14, rateShift: 3600 },
+            { code: 'ПР-215', name: 'Ретро-автомобили ГАЗ-М1, ЗиС-5, полевые кухни и радиостанции', era: 'Великая Отечественная война (1941–1945)', theme: 'Спецтехника и ретро-авто', qty: 24, rentalsYear: 11, rateShift: 28000 },
+            { code: 'ПР-308', name: 'Спортивная форма, лыжи, коньки и кубки спартакиад СССР', era: 'СССР 1950–1980-е гг.', theme: 'Спорт', qty: 160, rentalsYear: 6, rateShift: 2700 },
+            { code: 'ПР-342', name: 'Советские интерьеры «оттепели» и 80-х (телевизоры, мебель)', era: 'СССР 1950–1980-е гг.', theme: 'Мирная / бытовая', qty: 410, rentalsYear: 12, rateShift: 2900 },
+            { code: 'ПР-410', name: 'Атрибутика 90-х и 2000-х, пейджеры, видеокамеры, офисный быт', era: 'Постсоветский период / Современность', theme: 'Мирная / бытовая', qty: 290, rentalsYear: 10, rateShift: 2400 }
+        ];
+
+        function getPropsAnnualRevenueMln() {
+            // Average rental duration = 12 shifts per rental order
+            const avgShiftsPerOrder = 12;
+            const totalRub = propsCatalog.reduce((sum, p) => sum + (p.rentalsYear * avgShiftsPerOrder * p.rateShift * Math.min(1, p.qty / 100)), 0);
+            return totalRub / 1e6;
+        }
+
+        function renderProps() {
+            const fEra = document.getElementById('prop-filter-era').value;
+            const fTheme = document.getElementById('prop-filter-theme').value;
+
+            const filtered = propsCatalog.filter(p => {
+                if (fEra !== 'all' && p.era !== fEra) return false;
+                if (fTheme !== 'all' && p.theme !== fTheme) return false;
+                return true;
+            });
+
+            let totalUnits = 0, sumTurnover = 0, sumIdle = 0, totalRevRub = 0;
+            const avgShiftsPerOrder = 12;
+
+            const tbody = document.getElementById('prop-tbody');
+            tbody.innerHTML = filtered.map(p => {
+                // Turnover: rentals per year * avg shifts / 250 working days
+                const activeDays = Math.min(340, p.rentalsYear * avgShiftsPerOrder);
+                const idleDays = Math.max(0, 365 - activeDays);
+                const turnoverRatio = activeDays / 250;
+                const revYear = p.rentalsYear * avgShiftsPerOrder * p.rateShift * Math.max(1, Math.round(p.qty / 80));
+
+                totalUnits += p.qty;
+                sumTurnover += turnoverRatio;
+                sumIdle += idleDays;
+                totalRevRub += revYear;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4">
+                            <span class="font-mono text-[11px] text-slate-400 mr-1.5">${p.code}</span>
+                            <span class="font-medium text-slate-900">${p.name}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-700">${p.era}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-slate-700 border border-slate-200">${p.theme}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold">${fmtInt(p.qty)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono">${p.rentalsYear}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-blue-700">${fmtDec(turnoverRatio, 2)}x</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-600">${idleDays} дн.</td>
+                        <td class="py-2.5 px-3 text-right font-mono">${fmtInt(p.rateShift)} ₽</td>
+                        <td class="py-2.5 px-4 text-right font-mono font-semibold text-emerald-700">${fmtDec(revYear / 1e6, 2)} млн ₽</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const cnt = filtered.length || 1;
+            document.getElementById('kpi-prop-units').textContent = `${fmtInt(totalUnits)} ед.`;
+            document.getElementById('kpi-prop-turnover').textContent = `${fmtDec(sumTurnover / cnt, 2)} об/год`;
+            document.getElementById('kpi-prop-idle').textContent = `${Math.round(sumIdle / cnt)} дн./год`;
+            document.getElementById('kpi-prop-rev').textContent = `${fmtDec(totalRevRub / 1e6, 2)} млн ₽`;
+        }
+
+        // MTK Post-Production Rooms & Schedule
+        let mtkRooms = [
+            { id: 'MTK-1', name: 'Большая студия перезаписи Dolby Atmos', rateHour: 12500, capacityDay: 16, hours: [14, 16, 12, 16, 14, 8, 6] },
+            { id: 'MTK-2', name: 'Студия перезаписи Mini Atmos (5.1 / 7.1)', rateHour: 7500, capacityDay: 16, hours: [12, 12, 14, 10, 12, 8, 0] },
+            { id: 'MTK-3', name: 'Тон-ателье речевого и шумового озвучания (Foley)', rateHour: 5800, capacityDay: 14, hours: [10, 12, 12, 14, 10, 6, 0] },
+            { id: 'MTK-4', name: 'Студия цветокоррекции DI (4K HDR / DaVinci)', rateHour: 8900, capacityDay: 16, hours: [12, 14, 16, 12, 14, 8, 4] },
+            { id: 'MTK-5', name: 'Монтажный комплекс №1–3 (Avid / Premiere)', rateHour: 3600, capacityDay: 16, hours: [16, 16, 16, 14, 16, 10, 8] },
+            { id: 'MTK-6', name: 'Станция видеомонтажа, VFX и реставрации пленки', rateHour: 6400, capacityDay: 16, hours: [14, 12, 14, 16, 12, 8, 0] }
+        ];
+
+        let mtkBookings = [
+            { id: 1, roomId: 'MTK-1', day: 0, project: 'Х/ф «Невский рубеж» (Финальный микс Atmos)', hours: 8 },
+            { id: 2, roomId: 'MTK-4', day: 2, project: 'Сериал «Ладога» (Цветокоррекция 1–4 серии)', hours: 10 },
+            { id: 3, roomId: 'MTK-2', day: 4, project: 'Док. фильм «Эрмитаж» (Сведение звука)', hours: 8 }
+        ];
+
+        function populateMtkSelect() {
+            const sel = document.getElementById('mtk-book-room');
+            sel.innerHTML = mtkRooms.map(r => `<option value="${r.id}">${r.name} (${fmtInt(r.rateHour)} ₽/ч)</option>`).join('');
+        }
+
+        function adjustMtkHour(roomId, dayIdx) {
+            const room = mtkRooms.find(r => r.id === roomId);
+            if (!room) return;
+            room.hours[dayIdx] = (room.hours[dayIdx] + 2) % (room.capacityDay + 2);
+            if (room.hours[dayIdx] > room.capacityDay) room.hours[dayIdx] = 0;
+            renderMtk();
+        }
+
+        function addMtkBooking() {
+            const roomId = document.getElementById('mtk-book-room').value;
+            const day = parseInt(document.getElementById('mtk-book-day').value);
+            const project = document.getElementById('mtk-book-project').value.trim() || 'Внешний заказчик (Постпродакшн)';
+            const hours = Math.min(24, Math.max(1, parseInt(document.getElementById('mtk-book-hours').value) || 8));
+
+            const room = mtkRooms.find(r => r.id === roomId);
+            if (room) {
+                room.hours[day] = Math.min(room.capacityDay, room.hours[day] + hours);
+            }
+            mtkBookings.unshift({ id: Date.now(), roomId, day, project, hours });
+            document.getElementById('mtk-book-project').value = '';
+            renderMtk();
+            showToast(`Смена (${hours} ч.) добавлена в график МТК`);
+        }
+
+        function getMtkAnnualRevenueMln() {
+            const weekRev = mtkRooms.reduce((sum, r) => {
+                const wHours = r.hours.reduce((a, b) => a + b, 0);
+                return sum + (wHours * r.rateHour);
+            }, 0);
+            // 50 working weeks per year
+            return (weekRev * 50) / 1e6;
+        }
+
+        function renderMtk() {
+            let totalWeekRev = 0;
+            const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+            const tbody = document.getElementById('mtk-tbody');
+            tbody.innerHTML = mtkRooms.map(r => {
+                const weekHours = r.hours.reduce((a, b) => a + b, 0);
+                const maxWeekHours = r.capacityDay * 7;
+                const utilPct = (weekHours / maxWeekHours) * 100;
+                const weekRev = weekHours * r.rateHour;
+                totalWeekRev += weekRev;
+
+                const dayCells = r.hours.map((h, dIdx) => {
+                    const ratio = h / r.capacityDay;
+                    let cellBg = 'bg-slate-100 text-slate-500';
+                    if (ratio >= 0.85) cellBg = 'bg-emerald-100 text-emerald-900 font-bold border border-emerald-300';
+                    else if (ratio >= 0.5) cellBg = 'bg-blue-100 text-blue-900 font-semibold';
+                    else if (ratio > 0) cellBg = 'bg-amber-50 text-amber-800';
+
+                    return `
+                        <td class="py-2 px-1.5 text-center">
+                            <button onclick="adjustMtkHour('${r.id}', ${dIdx})" title="Кликните, чтобы изменить часы загрузки"
+                                class="w-10 py-1 rounded text-xs font-mono transition hover:ring-2 hover:ring-blue-400 ${cellBg}">
+                                ${h}ч
+                            </button>
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 font-semibold text-slate-900">${r.name}</td>
+                        <td class="py-2.5 px-2.5 text-right font-mono text-slate-700">${fmtInt(r.rateHour)}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono text-slate-500">${r.capacityDay}ч</td>
+                        ${dayCells}
+                        <td class="py-2.5 px-3 text-right font-mono font-bold ${utilPct >= 70 ? 'text-emerald-600' : 'text-amber-600'}">${fmtDec(utilPct, 1)}%</td>
+                        <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900">${fmtInt(weekRev)} ₽</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const avgDayRev = totalWeekRev / 7;
+            const monthRevMln = (totalWeekRev * 4.33) / 1e6;
+            document.getElementById('kpi-mtk-day-rev').textContent = fmtRub(avgDayRev);
+            document.getElementById('kpi-mtk-month-rev').textContent = `${fmtDec(monthRevMln, 2)} млн ₽`;
+
+            const bList = document.getElementById('mtk-bookings-list');
+            bList.innerHTML = mtkBookings.slice(0, 8).map(b => {
+                const room = mtkRooms.find(r => r.id === b.roomId);
+                return `
+                    <div class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs flex items-center gap-2 shadow-xs">
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-semibold">${dayNames[b.day]}</span>
+                        <span class="font-semibold text-slate-800">${room ? room.name.split(' ')[0] + ' ' + (room.name.split(' ')[1] || '') : b.roomId}:</span>
+                        <span class="text-slate-600">${b.project}</span>
+                        <span class="font-mono font-bold text-emerald-700">(${b.hours} ч.)</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // MODULE 2 ENGINE: INTEGRATED FP&A, P&L (БДР), CASH FLOW (БДДС), DCF/NPV/IRR
+        // =========================================================================
+        function computeIRR(cashFlows) {
+            let guess = 0.15;
+            for (let iter = 0; iter < 100; iter++) {
+                let npv = 0;
+                let dNpv = 0;
+                for (let t = 0; t < cashFlows.length; t++) {
+                    npv += cashFlows[t] / Math.pow(1 + guess, t);
+                    if (t > 0) dNpv -= (t * cashFlows[t]) / Math.pow(1 + guess, t + 1);
+                }
+                if (Math.abs(npv) < 1e-4) return guess * 100;
+                if (Math.abs(dNpv) < 1e-8) break;
+                guess = guess - npv / dNpv;
+                if (guess < -0.9 || guess > 5) return null;
+            }
+            return guess * 100;
+        }
+
+        function recalcFPA() {
+            const capexY1 = parseFloat(document.getElementById('fpa-capex-y1').value) || 0;
+            const capexY2 = parseFloat(document.getElementById('fpa-capex-y2').value) || 0;
+            const deprRate = (parseFloat(document.getElementById('fpa-depr-rate').value) || 10) / 100;
+            const wacc = (parseFloat(document.getElementById('fpa-wacc').value) || 14.5) / 100;
+            const cashBuffer = parseFloat(document.getElementById('fpa-cash-buffer').value) || 45;
+            const targetEbitdaM = parseFloat(document.getElementById('fpa-target-ebitda').value) || 22;
+            const targetRoe = parseFloat(document.getElementById('fpa-target-roe').value) || 15;
+            const revGrowth = (parseFloat(document.getElementById('fpa-rev-growth').value) || 12) / 100;
+
+            // Pull live Base Year (2025) revenues from Modules 1, 3, and 4
+            const reTotals = getRealEstateAnnualTotals();
+            const mtkRevBase = getMtkAnnualRevenueMln();
+            const propsRevBase = getPropsAnnualRevenueMln();
+
+            // Film production annual studio revenue (services + IP distribution for ~2.5 projects/year)
+            const filmBudgetMln = filmCosts.reduce((s, c) => s + c.amount, 0) / 1000;
+            const filmRevBase = Math.max(180, filmBudgetMln * 1.15);
+
+            const years = [2025, 2026, 2027, 2028, 2029];
+            const rows = {
+                revFilm: [], revRent: [], revMtk: [], revProps: [], totalRev: [],
+                cogs: [], grossProfit: [], opex: [], ebitda: [], depr: [], ebit: [], tax: [], netIncome: [],
+                ocf: [], capex: [], icf: [], fcfDebt: [], netCf: [], cashEnd: [], dcf: [], fixedAssetsEnd: [], equityEnd: []
+            };
+
+            let fixedAssets = 620.0; // Initial Fixed Assets (ОС) млн ₽
+            let cashBalance = 68.0;  // Opening Cash млн ₽
+            let equity = 540.0;      // Opening Equity (Собственный капитал) млн ₽
+
+            years.forEach((yr, idx) => {
+                const g = Math.pow(1 + revGrowth, idx);
+                const gRent = Math.pow(1 + revGrowth * 0.75, idx);
+
+                const rFilm = filmRevBase * g;
+                const rRent = reTotals.revMln * gRent;
+                const rMtk = mtkRevBase * g;
+                const rProps = propsRevBase * g;
+                const totRev = rFilm + rRent + rMtk + rProps;
+
+                // Direct COGS (production costs + building utilities + MTK direct)
+                const cogs = (rFilm * 0.62) + (reTotals.opexMln * Math.pow(1.06, idx)) + (rMtk * 0.32) + (rProps * 0.25);
+                const grossProfit = totRev - cogs;
+
+                // Admin & Commercial OPEX
+                const opex = 72.0 * Math.pow(1.07, idx);
+                const ebitda = grossProfit - opex;
+
+                // CAPEX & Depreciation of Fixed Assets (ОС)
+                const capex = idx === 0 ? capexY1 : capexY2;
+                fixedAssets = fixedAssets + capex;
+                const depr = fixedAssets * deprRate;
+                fixedAssets = Math.max(0, fixedAssets - depr);
+
+                const ebit = ebitda - depr;
+                const tax = ebit > 0 ? ebit * 0.20 : 0;
+                const netIncome = ebit - tax;
+
+                // Cash Flow (БДДС)
+                const workingCapitalChange = idx === 0 ? -12.0 : -(totRev - rows.totalRev[idx - 1]) * 0.08;
+                const ocf = netIncome + depr + workingCapitalChange;
+                const icf = -capex;
+                // Debt service / dividend payout
+                const fcfDebt = idx === 0 ? 40.0 : -18.0; // 2025 target credit line draw for modernization, then repayment
+                const netCf = ocf + icf + fcfDebt;
+                cashBalance += netCf;
+
+                // Discounted Cash Flow (Project FCF = OCF + ICF)
+                const projectFcf = ocf + icf;
+                const dcf = projectFcf / Math.pow(1 + wacc, idx + 1);
+
+                equity += netIncome;
+
+                rows.revFilm.push(rFilm);
+                rows.revRent.push(rRent);
+                rows.revMtk.push(rMtk);
+                rows.revProps.push(rProps);
+                rows.totalRev.push(totRev);
+                rows.cogs.push(cogs);
+                rows.grossProfit.push(grossProfit);
+                rows.opex.push(opex);
+                rows.ebitda.push(ebitda);
+                rows.depr.push(depr);
+                rows.ebit.push(ebit);
+                rows.tax.push(tax);
+                rows.netIncome.push(netIncome);
+
+                rows.ocf.push(ocf);
+                rows.capex.push(capex);
+                rows.icf.push(icf);
+                rows.fcfDebt.push(fcfDebt);
+                rows.netCf.push(netCf);
+                rows.cashEnd.push(cashBalance);
+                rows.dcf.push(dcf);
+                rows.fixedAssetsEnd.push(fixedAssets);
+                rows.equityEnd.push(equity);
+            });
+
+            // Investment KPIs (t=0 initial investment = -capexY1 * 0.6 as upfront commitment, plus 5 yrs DCF)
+            const initialOutflow = -capexY1 * 0.55;
+            const npv = initialOutflow + rows.dcf.reduce((a, b) => a + b, 0);
+            const irrSeries = [initialOutflow, ...rows.ocf.map((o, i) => o + rows.icf[i])];
+            const irr = computeIRR(irrSeries);
+
+            // Payback Period (PP & DPP)
+            let cumDcf = initialOutflow;
+            let dpp = '> 5 лет';
+            for (let i = 0; i < rows.dcf.length; i++) {
+                const prev = cumDcf;
+                cumDcf += rows.dcf[i];
+                if (prev < 0 && cumDcf >= 0) {
+                    dpp = `${fmtDec(i + Math.abs(prev) / rows.dcf[i], 1)} лет`;
+                    break;
+                }
+            }
+            let cumCf = initialOutflow;
+            let pp = '> 5 лет';
+            for (let i = 0; i < rows.ocf.length; i++) {
+                const fcf = rows.ocf[i] + rows.icf[i];
+                const prev = cumCf;
+                cumCf += fcf;
+                if (prev < 0 && cumCf >= 0) {
+                    pp = `${fmtDec(i + Math.abs(prev) / fcf, 1)} лет`;
+                    break;
+                }
+            }
+
+            // Average EBITDA Margin, ROE, Current Liquidity, Cash Buffer Breach
+            const avgEbitdaMargin = rows.ebitda.reduce((s, e, i) => s + (e / rows.totalRev[i] * 100), 0) / 5;
+            const avgRoe = rows.netIncome.reduce((s, ni, i) => s + (ni / rows.equityEnd[i] * 100), 0) / 5;
+            const minCash = Math.min(...rows.cashEnd);
+            const currentRatio = (rows.cashEnd[0] + 85) / 68; // Current assets / Short-term liabilities
+
+            // Update KPI Cards
+            const npvEl = document.getElementById('kpi-fpa-npv');
+            npvEl.textContent = `${npv >= 0 ? '+' : ''}${fmtDec(npv, 1)} млн ₽`;
+            npvEl.className = `text-xl font-bold num mt-1 ${npv >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            document.getElementById('kpi-fpa-irr').textContent = irr !== null ? `${fmtDec(irr, 1)}%` : 'Н/Д';
+            document.getElementById('kpi-fpa-dpp').textContent = dpp;
+            document.getElementById('kpi-fpa-pp').textContent = `Простой PP: ${pp}`;
+
+            const ebEl = document.getElementById('kpi-fpa-ebitda-m');
+            ebEl.textContent = `${fmtDec(avgEbitdaMargin, 1)}%`;
+            ebEl.className = `text-xl font-bold num mt-1 ${avgEbitdaMargin >= targetEbitdaM ? 'text-emerald-600' : 'text-amber-600'}`;
+            document.getElementById('kpi-fpa-ebitda-badge').innerHTML = avgEbitdaMargin >= targetEbitdaM
+                ? `<span class="text-emerald-600 font-semibold">✓ Норматив ≥ ${targetEbitdaM}%</span>`
+                : `<span class="text-amber-600 font-semibold">⚠ Ниже цели (${targetEbitdaM}%)</span>`;
+
+            const roeEl = document.getElementById('kpi-fpa-roe');
+            roeEl.textContent = `${fmtDec(avgRoe, 1)}%`;
+            roeEl.className = `text-xl font-bold num mt-1 ${avgRoe >= targetRoe ? 'text-emerald-600' : 'text-amber-600'}`;
+            document.getElementById('kpi-fpa-roe-badge').innerHTML = avgRoe >= targetRoe
+                ? `<span class="text-emerald-600 font-semibold">✓ Норматив ≥ ${targetRoe}%</span>`
+                : `<span class="text-amber-600 font-semibold">⚠ Ниже цели (${targetRoe}%)</span>`;
+
+            document.getElementById('kpi-fpa-cr').textContent = `${fmtDec(currentRatio, 2)}x`;
+            document.getElementById('kpi-fpa-cash-badge').innerHTML = minCash >= cashBuffer
+                ? `<span class="text-emerald-600 font-semibold">✓ Мин. остаток ${fmtDec(minCash, 0)} млн</span>`
+                : `<span class="text-rose-600 font-semibold">⚠ Нарушение буфера (${fmtDec(minCash, 0)} млн)</span>`;
+
+            // Helper to render table row
+            const makeRow = (label, arr, isBold = false, isHighlight = false, sumMode = 'sum', checkBuffer = false) => {
+                const totalVal = sumMode === 'sum' ? arr.reduce((a, b) => a + b, 0) : arr[arr.length - 1];
+                const trClass = isHighlight ? 'bg-slate-100/90 font-bold text-slate-900' : (isBold ? 'font-semibold text-slate-900' : 'text-slate-700');
+                return `
+                    <tr class="${trClass} hover:bg-blue-50/30">
+                        <td class="py-2 px-4">${label}</td>
+                        ${arr.map(v => {
+                            const warn = checkBuffer && v < cashBuffer;
+                            return `<td class="py-2 px-4 text-right font-mono ${warn ? 'bg-rose-100 text-rose-700 font-bold' : (v < 0 ? 'text-rose-600' : '')}">${fmtDec(v, 1)}${warn ? ' ⚠' : ''}</td>`;
+                        }).join('')}
+                        <td class="py-2 px-4 text-right font-mono bg-slate-200/40 font-semibold">${fmtDec(totalVal, 1)}</td>
+                    </tr>
+                `;
+            };
+
+            // Render P&L Table
+            document.getElementById('fpa-pnl-tbody').innerHTML = [
+                makeRow('Выручка — Кинопроизводство и дистрибуция АВП', rows.revFilm),
+                makeRow('Выручка — Аренда павильонов, коммерческих и выставочных площадей', rows.revRent),
+                makeRow('Выручка — Комплекс МТК (постпродакшн, Atmos, DI)', rows.revMtk),
+                makeRow('Выручка — Прокат костюмерно-реквизиторского фонда', rows.revProps),
+                makeRow('ИТОГО ВЫРУЧКА СТУДИИ (Net Revenue)', rows.totalRev, true, true),
+                makeRow('Прямая производственная и эксплуатационная себестоимость', rows.cogs.map(x => -x)),
+                makeRow('Валовая (маржинальная) прибыль', rows.grossProfit, true),
+                makeRow('Общестудийные и управленческие расходы (OPEX)', rows.opex.map(x => -x)),
+                makeRow('EBITDA', rows.ebitda, true, true),
+                makeRow('Амортизация основных средств (ОС)', rows.depr.map(x => -x)),
+                makeRow('Операционная прибыль (EBIT)', rows.ebit, true),
+                makeRow('Налог на прибыль (20%)', rows.tax.map(x => -x)),
+                makeRow('ЧИСТАЯ ПРИБЫЛЬ (Net Income)', rows.netIncome, true, true)
+            ].join('');
+
+            // Render Cash Flow Table
+            document.getElementById('fpa-cf-tbody').innerHTML = [
+                makeRow('Операционный денежный поток (OCF)', rows.ocf, true),
+                makeRow('Инвестиционный поток (ICF / CAPEX на модернизацию ОС)', rows.icf),
+                makeRow('Финансовый поток (FCF: кредитные линии / обслуживание)', rows.fcfDebt),
+                makeRow('Чистый денежный поток за период (Net Cash Flow)', rows.netCf, true),
+                makeRow('ОСТАТОК ДЕНЕЖНЫХ СРЕДСТВ НА КОНЕЦ ПЕРИОДА', rows.cashEnd, true, true, 'last', true),
+                makeRow('Дисконтированный проектный поток (DCF по WACC)', rows.dcf),
+                makeRow('Балансовая стоимость основных средств (ОС на конец года)', rows.fixedAssetsEnd, false, false, 'last')
+            ].join('');
+
+            // Render P&L Chart
+            const ctx1 = document.getElementById('fpaPnlChart').getContext('2d');
+            if (fpaPnlChartInstance) fpaPnlChartInstance.destroy();
+            fpaPnlChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        { label: 'Кинопроизводство', data: rows.revFilm, backgroundColor: '#1e3a8a', stack: 'rev' },
+                        { label: 'Недвижимость', data: rows.revRent, backgroundColor: '#2563eb', stack: 'rev' },
+                        { label: 'МТК и Реквизит', data: rows.revMtk.map((m, i) => m + rows.revProps[i]), backgroundColor: '#60a5fa', stack: 'rev' },
+                        { label: 'EBITDA', data: rows.ebitda, type: 'line', borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 3, tension: 0.2 },
+                        { label: 'Чистая прибыль', data: rows.netIncome, type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, borderDash: [4, 4], tension: 0.2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10 } } } },
+                    scales: { y: { stacked: false, grid: { color: '#f1f5f9' } } }
+                }
+            });
+
+            // Render CF Chart
+            const ctx2 = document.getElementById('fpaCfChart').getContext('2d');
+            if (fpaCfChartInstance) fpaCfChartInstance.destroy();
+            fpaCfChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        { label: 'Операц. поток (OCF)', data: rows.ocf, backgroundColor: '#0f172a', borderRadius: 4 },
+                        { label: 'Дисконтир. поток (DCF)', data: rows.dcf, backgroundColor: '#6366f1', borderRadius: 4 },
+                        { label: 'Остаток ДС на конец', data: rows.cashEnd, type: 'line', borderColor: '#059669', backgroundColor: '#059669', borderWidth: 3 },
+                        { label: 'Неснижаемый остаток', data: years.map(() => cashBuffer), type: 'line', borderColor: '#e11d48', borderWidth: 2, borderDash: [5, 5], pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10 } } } },
+                    scales: { y: { grid: { color: '#f1f5f9' } } }
+                }
+            });
+        }
+
+        // =========================================================================
+        // CSV EXPORT UTILITY
+        // =========================================================================
+        function exportCurrentModuleCSV() {
+            let csvRows = [];
+            let filename = 'lenfilm_report.csv';
+
+            if (currentTab === 'film') {
+                filename = 'lenfilm_film_budget.csv';
+                csvRows.push(['Этап', 'Статья затрат', 'Сумма (тыс. руб.)']);
+                filmCosts.forEach(c => csvRows.push([stageNames[c.stage], c.name, c.amount]));
+                csvRows.push([]);
+                csvRows.push(['Источник финансирования', 'Тип', 'Сумма (тыс. руб.)']);
+                filmSources.forEach(s => csvRows.push([s.name, s.returnable ? 'Возвратный' : 'Безвозвратный', s.amount]));
+            } else if (currentTab === 'fpa') {
+                filename = 'lenfilm_fpa_model_2025_2029.csv';
+                const trs = document.querySelectorAll('#fpa-pnl-tbody tr, #fpa-cf-tbody tr');
+                csvRows.push(['Статья', '2025', '2026', '2027', '2028', '2029', 'Итого']);
+                trs.forEach(tr => {
+                    const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.replace(/\s+/g, ' ').trim());
+                    if (cols.length) csvRows.push(cols);
+                });
+            } else if (currentTab === 'realestate') {
+                filename = 'lenfilm_real_estate.csv';
+                csvRows.push(['Код', 'Объект', 'Тип здания', 'Назначение', 'Ремонт', 'Общая м2', 'Полезная м2', 'Тариф руб/м2', 'Загрузка %']);
+                realEstateItems.forEach(r => csvRows.push([r.id, r.name, r.building, r.purpose, r.repair, r.totalArea, r.usableArea, r.tariff, r.occupancy]));
+            } else if (currentTab === 'resources') {
+                filename = 'lenfilm_props_and_mtk.csv';
+                csvRows.push(['Код', 'Реквизит', 'Эпоха', 'Тематика', 'Кол-во', 'Выдач/год', 'Тариф/смена']);
+                propsCatalog.forEach(p => csvRows.push([p.code, p.name, p.era, p.theme, p.qty, p.rentalsYear, p.rateShift]));
+            }
+
+            const csvContent = '\uFEFF' + csvRows.map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Отчет выгружен: ${filename}`);
+        }
+
+        // Initial Boot
+        window.onload = function() {
+            populateMtkSelect();
+            renderProps();
+            renderMtk();
+            renderRealEstate();
+            recalcFilm();
+            recalcFPA();
+        };
+    </script>
+</body>
+</html>
